@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>3-Tier App</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #f4f4f9; }
+        input { padding: 10px; width: 250px; border-radius: 5px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #status { margin-top: 20px; font-weight: bold; color: #155724; }
+    </style>
+</head>
+<body>
+    <h1>🚀 3-Tier Message Board</h1>
+    <p>Escreve uma mensagem para guardar na Base de Dados Postgres:</p>
+    <input type="text" id="msg" placeholder="Escreve algo...">
+    <button onclick="send()">Guardar na DB</button>
+    <p id="status"></p>
+    <h2>Mensagens Guardadas:</h2>
+    <ul id="messages" style="list-style-type: none; padding: 0;"></ul>
+    <script>
+      function loadMessages() {
+        fetch('/api/messages')
+          .then(r => r.json())
+          .then(msgs => {
+            const list = document.getElementById('messages');
+            list.innerHTML = '';
+            msgs.forEach(m => {
+              const li = document.createElement('li');
+              li.innerText = m;
+              li.style.padding = "5px";
+              li.style.borderBottom = "1px solid #ddd";
+              list.appendChild(li);
+            });
+          })
+          .catch(e => console.error("Erro ao carregar mensagens:", e));
+      }
+
+      function send() {
+        const m = document.getElementById('msg').value;
+        const status = document.getElementById('status');
+        status.innerText = "A guardar...";
+        // O Ingress encaminha /api para o backend
+        fetch('/api/save?msg=' + encodeURIComponent(m))
+          .then(r => r.text())
+          .then(t => { 
+            status.innerText = t; 
+            document.getElementById('msg').value = '';
+            loadMessages(); // Recarrega a lista
+          })
+          .catch(e => { status.innerText = "Erro ao ligar ao servidor"; });
+      }
+
+      // Carregar mensagens ao iniciar
+      window.onload = loadMessages;
+    </script>
+</body>
+</html>
